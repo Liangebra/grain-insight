@@ -46,6 +46,19 @@ html[data-theme=dark].tool-mode{background:#1e211e;color-scheme:dark}html[data-t
 @media(max-width:900px){body.workbench main{grid-template-columns:165px minmax(0,1fr)}body.workbench #view{padding:10px}body.workbench .g4{grid-template-columns:repeat(2,minmax(0,1fr))}.public .landing .hero{padding:28px;min-height:310px}.public .landing .featuregrid{grid-template-columns:1fr}.public .landing .feature{min-height:0}.public .landing .flowstrip{grid-template-columns:repeat(2,1fr)}.public .landing .flowstep:nth-child(2){border-right:0}.public .landing .flowstep:nth-child(-n+2){border-bottom:1px solid #dce7d9}}
 @media(max-width:760px){.public #modeActions{position:absolute;top:15px;right:13px}.public #nav{margin-left:0}.public .landing .hero{grid-template-columns:1fr;min-height:0;padding:22px 18px}.public .landing .hero h2{font-size:32px}.public .landing .hero-art{grid-column:1;grid-row:3;max-height:175px}.public .landing .hero-art svg{max-height:175px}.public .landing .section-heading{margin-top:30px}.public .landing .flowstep{padding:16px 13px}.public .landing .closing{align-items:flex-start;flex-direction:column}body.workbench>aside{height:auto;min-height:44px;padding:7px 9px;gap:5px;flex-wrap:wrap}body.workbench #nav{display:none}body.workbench #modeActions button{font-size:11px;padding:4px 6px}body.workbench main{display:flex;flex-direction:column;min-height:calc(100dvh - 44px)}body.workbench #workRail{position:static;width:100%;height:auto;display:flex;flex-direction:row;overflow:auto;gap:0;padding:0;border-right:0;border-bottom:1px solid var(--line)}body.workbench #workRail .rail-title,body.workbench #workRail .section-label,body.workbench #workRail .railfoot{display:none}body.workbench #workRail button{width:auto;white-space:nowrap;border-left:0;border-bottom:2px solid transparent;padding:8px 10px}body.workbench #workRail button.active{border-bottom-color:var(--green)}body.workbench main>header,body.workbench footer{width:100%}body.workbench .wide,body.workbench .g2{grid-template-columns:1fr}body.workbench .grid>.card{border-right:0;border-bottom:1px solid var(--line)}body.workbench .grid>.card:last-child{border-bottom:0}body.workbench .kpi strong{font-size:20px}}
 
+
+/* Workbench split panes: keyboard and pointer adjustable, notebook stack on narrow screens. */
+.public #capabilities{scroll-margin-top:115px}
+body.workbench #view .grid .grid{gap:10px;border:0;margin:10px 0;background:transparent}
+body.workbench #view .grid .grid>.card{border:1px solid var(--line)}
+body.workbench #view>.grid.split-workspace{grid-template-columns:minmax(0,var(--split-size,55%)) 6px minmax(0,1fr);align-items:stretch;gap:0}
+body.workbench #view>.grid.split-workspace>.card{border:0!important;min-width:0;height:100%;margin:0}
+body.workbench .work-splitter{background:var(--line);cursor:col-resize;touch-action:none;outline-offset:-1px;min-width:6px;position:relative;transition:background .15s}
+body.workbench .work-splitter::after{content:"";position:absolute;left:2px;top:calc(50% - 17px);width:2px;height:34px;background:#93a496;border-radius:1px}
+body.workbench .work-splitter:focus-visible,body.workbench .work-splitter:hover,body.workbench .work-splitter.dragging{background:var(--green);outline:2px solid var(--green)}
+body.workbench .work-splitter.dragging::after{background:white}
+@media(max-width:760px){body.workbench #view>.grid.split-workspace{grid-template-columns:minmax(0,1fr);gap:0}body.workbench #view>.grid.split-workspace>.card:first-child{border-bottom:1px solid var(--line)!important}body.workbench .work-splitter{display:none}}
+
 </style></head><body class="public"><aside><div class="brand" role="button" tabindex="0" aria-label="返回产品首页" onclick="go(-1)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();go(-1)}"><div class="mark"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 27V6M16 13C8 13 7 8 7 5c6 0 9 3 9 8Zm0 5c8 0 9-5 9-8-6 0-9 3-9 8Zm0 5c-8 0-9-5-9-8 6 0 9 3 9 8Z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 27h10" stroke="#a48043" stroke-width="1.6" stroke-linecap="round"/></svg></div><div><b>粮需智策</b><small>HESHI · INSIGHT</small></div></div><nav id="nav"></nav><div id="modeActions"></div><div class="sidefoot">贺氏粮油 · 数字化营销<br>品牌策划演示 / V0.3</div></aside><main><section id="workRail" aria-label="工作区导航" hidden></section><header><div><div class="eyebrow">贺氏粮油 / 需求洞察与精准营销</div><h1 id="title"></h1><p class="muted" id="subtitle"></p></div><span class="demo">演示数据 · 非真实经营记录</span></header><div id="view"></div><footer>粮需智策 © 贺氏粮油品牌策划原型　|　当前为本地规则演示，尚未接入真实 AI 或经营数据库。</footer></main><script>
 const navs=[['经营总览','概览关键经营指标与产品需求','01'],['餐饮智能采购','根据餐饮规模、预算与规格生成采购建议','02'],['需求洞察','识别客群、复购与库存变化','03'],['营销策略','制定针对性活动与评估目标','04'],['效果评估','比较预设目标与实际结果','05']];
 const $=id=>document.getElementById(id), fmt=n=>n.toLocaleString('zh-CN',{maximumFractionDigits:2}), esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -87,8 +100,28 @@ render=function(){
  const nav=$('nav');nav.setAttribute('aria-label','主导航');
  if(isTool()){nav.innerHTML=navMarkup([['企业工作台 / '+navs[active][0],'go('+active+')',true]]);$('workRail').innerHTML='<div class="rail-title">WORKSPACE <span>v0.3</span></div><div class="section-label">业务功能</div>'+navs.map((x,i)=>'<button class="'+(i===active?'active':'')+'" '+(i===active?'aria-current="page"':'')+' onclick="go('+i+')"><span>'+x[2]+'</span>'+x[0]+(!isChannel&&i===1?' ↗':'')+'</button>').join('')+'<div class="section-label">项目入口</div><button onclick="go(-1)"><span>↗</span>产品首页</button><div class="railfoot">HESHI / DEMO<br>本地演示 · 未接入真实数据<br>规则建议 · 需人工确认</div>'}
  else{nav.innerHTML=navMarkup([['产品首页','go(-1)',active===-1],['功能介绍','capabilities()',false],...(!isChannel?[['餐饮采购','go(1)',active===1]]:[])]);}
+ if(isTool())attachWorkSplitter();
  if(!isTool()){$('view').style.animation='none';void $('view').offsetWidth;$('view').style.animation='';}
 };
+
+function attachWorkSplitter(){
+ if(!isTool()||active===0)return;
+ const view=$('view');
+ const grid=Array.from(view.children).find(el=>el.classList.contains('grid')&&(el.classList.contains('wide')||(isChannel&&active===2&&el.classList.contains('g2')))&&el.children.length===2&&Array.from(el.children).every(x=>x.classList.contains('card')));
+ if(!grid)return;
+ const key='heshi-'+(isChannel?'channel':'insight')+'-split-'+routeNames[active];let value=55;
+ try{const stored=Number(localStorage.getItem(key));if(stored>=30&&stored<=70)value=stored}catch(e){}
+ const divider=document.createElement('div');divider.className='work-splitter';divider.tabIndex=0;divider.setAttribute('role','separator');divider.setAttribute('aria-label','调整工作面板宽度');divider.setAttribute('aria-orientation','vertical');divider.setAttribute('aria-valuemin','30');divider.setAttribute('aria-valuemax','70');
+ grid.classList.add('split-workspace');grid.insertBefore(divider,grid.children[1]);
+ function resize(n,save=true){value=Math.max(30,Math.min(70,Math.round(n)));grid.style.setProperty('--split-size',value+'%');divider.setAttribute('aria-valuenow',String(value));if(save)try{localStorage.setItem(key,String(value))}catch(e){}}
+ resize(value,false);
+ divider.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'||e.key==='Home'||e.key==='End'){e.preventDefault();resize(e.key==='Home'?30:e.key==='End'?70:value+(e.key==='ArrowLeft'?-3:3))}});
+ divider.addEventListener('pointerdown',e=>{if(e.button!==0)return;divider.setPointerCapture(e.pointerId);divider.classList.add('dragging');e.preventDefault()});
+ divider.addEventListener('pointermove',e=>{if(!divider.hasPointerCapture(e.pointerId))return;const rect=grid.getBoundingClientRect();if(rect.width>0)resize((e.clientX-rect.left)/rect.width*100,false)});
+ function finish(e){if(divider.hasPointerCapture(e.pointerId))divider.releasePointerCapture(e.pointerId);divider.classList.remove('dragging');resize(value)}
+ divider.addEventListener('pointerup',finish);divider.addEventListener('pointercancel',finish);divider.addEventListener('lostpointercapture',()=>divider.classList.remove('dragging'));
+}
+
 function route(){const key=location.hash.slice(1);return routeNames.includes(key)?routeNames.indexOf(key):-1}
 go=function(i){if(!Number.isInteger(i)||i< -1||i>=navs.length)return;active=i;let h=i===-1?'#home':'#'+routeNames[i];if(location.hash!==h)history.pushState(null,'',h);render();window.scrollTo(0,0)};
 window.addEventListener('popstate',()=>{active=route();render();window.scrollTo(0,0)});
