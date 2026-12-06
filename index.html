@@ -415,7 +415,7 @@ render=function(){
  applyMode();
  const nav=$('nav');nav.setAttribute('aria-label','主导航');
  if(isTool()){const pages=isDealer()?dealerPages:enterprisePages;nav.innerHTML=navMarkup([[workspaceTitle()+' / '+navs[active][0],'go('+active+')',true]]);$('workRail').innerHTML='<div class="rail-title">'+workspaceTitle()+'</div><div class="section-label">'+(isDealer()?'我的经营':'企业经营管理')+'</div>'+pages.map(i=>'<button class="'+(i===active?'active':'')+'" '+(i===active?'aria-current="page"':'')+' onclick="go('+i+')"><span>'+navs[i][2]+'</span>'+navs[i][0]+'</button>').join('')+'<div class="section-label">服务入口</div><button onclick="openWorkspaceChoices()"><span>↗</span>选择工作区</button><button onclick="go(-1)"><span>↗</span>品牌首页</button><div class="railfoot">贺氏粮油<br>'+workspaceTitle()+'</div>'}
- else{nav.innerHTML=navMarkup([['产品首页','go(-1)',active===-1],['功能介绍','capabilities()',false],['场景体验','openShowcase()',false],['餐饮采购','go(1)',active===1]]);}
+ else{nav.innerHTML=navMarkup([['产品首页','go(-1)',active===-1],['场景体验','openShowcase()',false],['功能介绍','capabilities()',false],['餐饮采购','go(1)',active===1]]);}
  if(isTool())attachWorkSplitter();
  $('view').classList.toggle('dealer-workspace',isDealer());
  if(active===-1)initHomeMotion();
