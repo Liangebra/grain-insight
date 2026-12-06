@@ -231,6 +231,22 @@ html[data-theme=dark] body.workbench .work-splitter{background:#594a3c}
 .photo-stage .photo-main{opacity:.72;width:80%;height:75%}
 @media(max-width:760px){.seed-stage .seed-index{font-size:10px;padding:6px 9px}.seed-stage .seed-index b{font-size:12px}}
 
+
+/* V0.9 — dealer directory pagination and browsing controls */
+body.workbench .pager{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 0 0;color:var(--muted);font-size:12px}
+body.workbench .pager-buttons{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+body.workbench .pager button{min-width:31px;padding:5px 8px;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:3px;font-size:12px}
+body.workbench .pager button[aria-current=page]{background:#6e511e;color:white;border-color:#6e511e}
+body.workbench .pager button:disabled{opacity:.45;cursor:default}
+body.workbench .pager button:not(:disabled):hover{border-color:var(--green)}
+body.workbench .pager button[aria-current=page]:hover{color:white}
+body.workbench .pager select{padding:4px 6px;font-size:12px;width:auto}
+body.workbench .archive-controls{display:flex;gap:10px;align-items:end;flex-wrap:wrap}
+body.workbench .archive-controls .field{min-width:120px}
+body.workbench .archive-controls .field:first-child{flex:1}
+body.workbench .archive-note{font-size:11px;color:var(--muted);margin-top:8px}
+@media(max-width:760px){body.workbench .pager{gap:8px}body.workbench .pager-buttons{gap:3px}body.workbench .pager button{min-width:28px;padding:5px 6px}}
+
 </style></head><body class="public"><canvas id="paperSeeds" aria-hidden="true"></canvas><aside><div class="brand" role="button" tabindex="0" aria-label="返回产品首页" onclick="go(-1)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();go(-1)}"><div class="mark"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 25 20 5 36 25 20 35Z" fill="#d4a651"/><path d="M5 25 20 5 20 27Z" fill="#e48e51"/><path d="M20 5 36 25 20 27Z" fill="#6e511e"/><path d="M5 25 20 27 20 35Z" fill="#a58262"/><path d="M36 25 20 27 20 35Z" fill="#955539"/></svg></div><div><b>粮需智策</b><small>HESHI · INSIGHT</small></div></div><nav id="nav"></nav><div id="modeActions"></div></aside><main><section id="workRail" aria-label="工作区导航" hidden></section><header><div><div class="eyebrow">贺氏粮油 / 需求洞察与精准营销</div><h1 id="title"></h1><p class="muted" id="subtitle"></p></div></header><div id="view"></div><footer>© 贺氏粮油 · 粮需智策</footer></main><script>
 const navs=[['经营总览','概览关键经营指标与产品需求','01'],['餐饮智能采购','根据餐饮规模、预算与规格生成采购建议','02'],['需求洞察','识别客群、复购与库存变化','03'],['营销策略','制定针对性活动与评估目标','04'],['效果评估','比较预设目标与实际结果','05']];
 const $=id=>document.getElementById(id), fmt=n=>n.toLocaleString('zh-CN',{maximumFractionDigits:2}), esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -305,23 +321,28 @@ function previewGraphic(i){
  return wrap(sheet(20,27,228,70,'活动目标','目标客群 · 预算 · 转化')+sheet(272,27,228,70,'实际表现','实际转化 · 投入 · 毛利')+sheet(20,118,480,134,'效果评估','比较目标达成率与营销净回报')+'<rect x="38" y="181" width="410" height="12" fill="#e9ddc8"/><rect x="38" y="181" width="290" height="12" fill="#d4a651"/><text x="38" y="218" font-size="12" fill="#75644c">以实际结果为下一轮经营提供参考</text>');
 }
 function selectScene(i){if(!Number.isInteger(i)||!showcaseScenes[i])return;const d=showcaseScenes[i],el=$('screenBody');if(!el)return;document.querySelectorAll('[data-scene]').forEach((b,k)=>b.setAttribute('aria-pressed',String(k===i)));el.innerHTML='<div class="screen-visual">'+previewGraphic(i)+'</div><div class="screen-explain"><span class="screen-number">0'+(i+1)+' / '+d.name+'</span><h3>'+d.title+'</h3><p>'+d.desc+'</p><button class="btn" onclick="go('+d.target+')">体验'+d.name+' →</button></div>'}
+
 function initHomeMotion(){
  if(homeCleanup){homeCleanup();homeCleanup=null}
  if(active!==-1)return;
  selectScene(0);
  const stage=$('foldStage'),canvas=$('paperSeeds');if(!stage||!canvas||!canvas.getContext)return;
  const mq=matchMedia('(prefers-reduced-motion: reduce)'),ctx=canvas.getContext('2d');if(!ctx)return;
- let frame=0,w=0,h=0,last=0,mouse={x:-9999,y:-9999};
- let seeds=[];
- function size(){const dpr=Math.min(window.devicePixelRatio||1,2);w=window.innerWidth;h=window.innerHeight;canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);const count=Math.min(100,Math.max(45,Math.round(w*h/11500)));seeds=Array.from({length:count},(_,i)=>({x:Math.random()*w,y:Math.random()*h,r:2+Math.random()*3.2,v:.22+Math.random()*.48,angle:Math.random()*Math.PI*2,phase:Math.random()*6.28,c:['#d4a651','#a58262','#e48e51','#955539'][i%4]}));paint(0,false)}
- function move(e){mouse.x=e.clientX;mouse.y=e.clientY;const r=stage.getBoundingClientRect();if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom&&r.width>0&&r.height>0){stage.style.setProperty('--tilt-y',((e.clientX-r.left)/r.width-.5)*8+'deg');stage.style.setProperty('--tilt-x',(-((e.clientY-r.top)/r.height-.5)*7)+'deg')}else resetTilt()}
- function resetTilt(){stage.style.setProperty('--tilt-y','0deg');stage.style.setProperty('--tilt-x','0deg')}
- function leave(){mouse.x=mouse.y=-9999;resetTilt()}
- function paint(t,animate){const dt=last?Math.min(2,(t-last)/16.7):1;last=t;ctx.clearRect(0,0,w,h);for(const s of seeds){if(animate){s.y=(s.y+s.v*dt)%Math.max(h,1);s.x=(s.x+Math.sin(t*.0008+s.phase)*.22*dt+w)%Math.max(w,1)}let x=s.x,y=s.y;const dx=x-mouse.x,dy=y-mouse.y,d=Math.hypot(dx,dy);if(d<145&&d>0){x+=dx/d*(145-d)*.36;y+=dy/d*(145-d)*.36}ctx.save();ctx.translate(x,y);ctx.rotate(s.angle+(animate?t*.00018:0));ctx.globalAlpha=d<145?.9:.55;ctx.fillStyle=s.c;ctx.beginPath();ctx.ellipse(0,0,s.r,s.r*.48,0,0,Math.PI*2);ctx.fill();ctx.restore()}
- }
- function draw(t){paint(t,true);frame=requestAnimationFrame(draw)}
- size();window.addEventListener('resize',size);if(!mq.matches){window.addEventListener('pointermove',move,{passive:true});window.addEventListener('blur',leave);document.documentElement.addEventListener('pointerleave',leave);frame=requestAnimationFrame(draw)}
- homeCleanup=()=>{if(frame)cancelAnimationFrame(frame);window.removeEventListener('resize',size);window.removeEventListener('pointermove',move);window.removeEventListener('blur',leave);document.documentElement.removeEventListener('pointerleave',leave);ctx.clearRect(0,0,w,h);resetTilt()};
+ // Adapted from Vimo's antigravity particle system; home spring, orbit attraction and damping.
+ const COUNT=340,DAMPING=.9,HOME_FORCE=.02,RING_FORCE=.075,MAX_SPEED=3.4,INFLUENCE=300,RING_R=106,ROT_SPEED=.03,WANDER=.012,PAD=14,FRAME_MS=1000/60;
+ let particles=[],width=0,height=0,raf=0,lastTime=0,acc=0,time=0;
+ const mouse={x:-9999,y:-9999,on:false};
+ const colors=['#d4a651','#a58262','#e48e51','#955539','#ac6c56','#75644c'];
+ const rand=(a,b)=>a+Math.random()*(b-a);
+ function resize(){let dpr=Math.min(window.devicePixelRatio||1,2);width=window.innerWidth;height=window.innerHeight;canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);let count=Math.min(COUNT,Math.max(110,Math.round(width*height/3600)));particles=Array.from({length:count},(_,i)=>{let x=rand(0,width),y=rand(0,height);return {x,y,hx:x,hy:y,vx:rand(-.06,.06),vy:rand(-.06,.06),size:rand(.7,1.8),baseAlpha:rand(.13,.32),color:colors[i%colors.length],ang:rand(0,Math.PI*2),phase:rand(0,Math.PI*2),glow:0}});draw()}
+ function step(){time++;for(const p of particles){let dx=mouse.x-p.x,dy=mouse.y-p.y,dist=Math.hypot(dx,dy);if(mouse.on&&dist<INFLUENCE){p.glow=Math.min(1,p.glow+.08);p.ang+=ROT_SPEED*(1+(1-Math.min(1,dist/INFLUENCE))*1.6);let tx=mouse.x+Math.cos(p.ang)*RING_R,ty=mouse.y+Math.sin(p.ang)*RING_R;p.vx+=(tx-p.x)*RING_FORCE;p.vy+=(ty-p.y)*RING_FORCE}else{p.glow=Math.max(0,p.glow-.04);p.vx+=(p.hx-p.x)*HOME_FORCE+Math.sin(time*.03+p.phase)*WANDER;p.vy+=(p.hy-p.y)*HOME_FORCE+Math.cos(time*.021+p.phase*1.3)*WANDER}p.vx*=DAMPING;p.vy*=DAMPING;let speed=Math.hypot(p.vx,p.vy);if(speed>MAX_SPEED){p.vx*=MAX_SPEED/speed;p.vy*=MAX_SPEED/speed}p.x+=p.vx;p.y+=p.vy;if(p.x<PAD){p.x=PAD;p.vx=Math.abs(p.vx)*.6}else if(p.x>width-PAD){p.x=width-PAD;p.vx=-Math.abs(p.vx)*.6}if(p.y<PAD){p.y=PAD;p.vy=Math.abs(p.vy)*.6}else if(p.y>height-PAD){p.y=height-PAD;p.vy=-Math.abs(p.vy)*.6}}}
+ function draw(){ctx.clearRect(0,0,width,height);for(const p of particles){let flick=.8+.2*Math.sin(time*.035+p.phase);ctx.fillStyle=p.color;ctx.globalAlpha=Math.min(.95,p.baseAlpha*flick*(1+p.glow*2.2));ctx.beginPath();ctx.arc(p.x,p.y,p.size*(1+p.glow*.35),0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1}
+ function loop(now){raf=requestAnimationFrame(loop);if(document.hidden){lastTime=0;acc=0;return}if(!lastTime)lastTime=now;acc+=Math.min(now-lastTime,100);lastTime=now;if(acc<FRAME_MS)return;let steps=Math.floor(acc/FRAME_MS);acc-=steps*FRAME_MS;for(let i=0;i<Math.min(3,steps);i++)step();draw()}
+ function resetTilt(){stage.style.setProperty('--tilt-x','0deg');stage.style.setProperty('--tilt-y','0deg')}
+ function move(e){mouse.x=e.clientX;mouse.y=e.clientY;mouse.on=true;let r=stage.getBoundingClientRect();if(r.width&&r.height&&e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom){stage.style.setProperty('--tilt-y',((e.clientX-r.left)/r.width-.5)*8+'deg');stage.style.setProperty('--tilt-x',(-((e.clientY-r.top)/r.height-.5)*7)+'deg')}else resetTilt()}
+ function leave(){mouse.on=false;mouse.x=mouse.y=-9999;resetTilt()}
+ resize();window.addEventListener('resize',resize);if(!mq.matches){window.addEventListener('pointermove',move,{passive:true});window.addEventListener('blur',leave);document.documentElement.addEventListener('pointerleave',leave);raf=requestAnimationFrame(loop)}
+ homeCleanup=()=>{if(raf)cancelAnimationFrame(raf);window.removeEventListener('resize',resize);window.removeEventListener('pointermove',move);window.removeEventListener('blur',leave);document.documentElement.removeEventListener('pointerleave',leave);ctx.clearRect(0,0,width,height);resetTilt()};
 }
 
 function attachWorkSplitter(){
